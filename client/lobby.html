@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/js/tdr-core-fix.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplayer Lobby — Typing Drag Racing</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/lobby.css" />
+  <link rel="stylesheet" href="/css/modern-arcade-ui.css">
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-badge">
+          <img src="/assets/icons/logo.svg" alt="Typing Drag Racing" width="26" height="26" />
+        </div>
+        <div class="brand-text">TYPING <span>DRAG</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="/car-selection.html" class="nav-link" data-i18n="nav_garage">Garage</a>
+        <a href="/create-room.html" class="nav-link" data-i18n="nav_create">Create Room</a>
+        <a href="/join-room.html" class="nav-link active" data-i18n="nav_join">Join Room</a>
+        <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
+        <a href="/leaderboard.html" class="nav-link" data-i18n="nav_leaderboard">Leaderboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="guest-pill" id="navGuestPill" title="Edit Nickname">
+          <span class="guest-dot"></span>
+          <span id="navGuestName">Racer</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container page-wrapper">
+    <!-- Top Room Code & Invitation Banner -->
+    <div class="room-code-banner">
+      <div>
+        <div class="text-muted" style="font-size:0.8rem;font-weight:700;letter-spacing:0.06em;">MULTIPLAYER STAGING LOBBY</div>
+        <h1 id="lobbyRoomTitle" style="font-size:1.55rem;font-weight:900;margin-top:2px;">Loading Room...</h1>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="room-code-display" id="lobbyRoomCode">------</div>
+        <button type="button" class="btn btn-primary" id="copyInviteBtn">Copy Invite Link</button>
+        <button type="button" class="btn btn-danger" id="leaveRoomBtn">Leave Room</button>
+      </div>
+    </div>
+
+    <div class="lobby-layout">
+      <!-- Left: 1..MaxPlayers Lane Slots -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">Drag Strip Lanes (<span id="playerCountLabel">0/4</span>)</h2>
+          <span class="badge badge-green" id="roomStatusBadge">WAITING</span>
+        </div>
+
+        <div id="laneRosterList"></div>
+      </section>
+
+      <!-- Right: Race Settings & Player/Host Controls -->
+      <aside style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card">
+          <div class="section-header">
+            <h2 class="section-title" style="font-size:1.15rem;">Race Configuration</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="openSettingsModalBtn" style="display:none;">Edit Settings</button>
+          </div>
+          <div id="roomSettingsSummary" style="display:flex;flex-direction:column;gap:8px;font-size:0.92rem;"></div>
+        </section>
+
+        <section class="card card-highlight">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:14px;">Driver Controls</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn btn-secondary" id="lobbyChangeNickBtn">Change Nickname</button>
+            <button type="button" class="btn btn-secondary" id="openQuickCarModalBtn">Switch Car / Paint</button>
+            <button type="button" class="btn btn-orange btn-lg" id="toggleReadyBtn">Ready Up</button>
+            <button type="button" class="btn btn-green btn-lg" id="startRaceBtn" style="display:none;" disabled>
+              Start Drag Race
+            </button>
+            <div id="startHintText" class="text-muted" style="font-size:0.82rem;text-align:center;"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Quick Car Picker Modal -->
+  <div class="modal-backdrop" id="lobbyCarModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Select Car & Color</h3>
+        <button type="button" class="modal-close" id="closeLobbyCarModal">&times;</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="lobbyCarSelect">Car Model</label>
+        <select id="lobbyCarSelect" class="form-select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="lobbyColorInput">Paint Color</label>
+        <input type="color" id="lobbyColorInput" value="#5B8CFF" style="width:100%;height:42px;border:none;border-radius:8px;cursor:pointer;" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-green" id="saveLobbyCarBtn">Apply Car</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Edit Settings Modal -->
+  <div class="modal-backdrop" id="hostSettingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Room Settings</h3>
+        <button type="button" class="modal-close" id="closeHostSettingsModal">&times;</button>
+      </div>
+      <form id="hostSettingsForm">
+        <div class="form-group">
+          <label class="form-label">Room Name</label>
+          <input type="text" id="editRoomName" class="form-input" maxlength="40" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Max Players</label>
+            <select id="editMaxPlayers" class="form-select">
+              <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Language</label>
+            <select id="editLanguage" class="form-select">
+              <option value="en">English</option>
+              <option value="th">ไทย (Thai)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Difficulty</label>
+            <select id="editDifficulty" class="form-select">
+              <option value="easy">Easy</option>
+              <option value="normal">Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Distance</label>
+            <select id="editDistance" class="form-select">
+              <option value="short">Short</option>
+              <option value="medium">Medium</option>
+              <option value="long">Long</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>TYPING DRAG RACING</strong> — Straight-Line Arcade Typing Motorsport</div>
+      <div data-i18n="guest_notice">Guest Mode is device-based. Export your Recovery Code in Statistics to back up or transfer your profile.</div>
+    </div>
+  </footer>
+
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/guest.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/car-sprites.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const guest = await window.AppUI.initCommon();
+      const params = new URLSearchParams(window.location.search);
+      const roomCode = (params.get('code') || '').trim().toUpperCase();
+      if (!roomCode) {
+        window.location.href = '/join-room.html';
+        return;
+      }
+
+      document.getElementById('lobbyRoomCode').textContent = roomCode;
+      const socket = window.SocketClient.connect();
+      let currentRoom = null;
+      let availableCars = [];
+
+      try {
+        const cRes = await window.ApiClient.get('/api/cars');
+        availableCars = cRes.cars || [];
+        document.getElementById('lobbyCarSelect').innerHTML = availableCars
+          .map((c) => `<option value="${c.car_id}">${c.car_name} (${c.category})</option>`)
+          .join('');
+      } catch {}
+
+      function renderRoom(room) {
+        currentRoom = room;
+        const isHost = room.host_guest_id === guest.guest_id;
+        const me = room.players.find((p) => p.guest_id === guest.guest_id);
+
+        document.getElementById('lobbyRoomTitle').textContent = room.room_name;
+        document.getElementById('playerCountLabel').textContent = `${room.players.length}/${room.max_players}`;
+        document.getElementById('roomStatusBadge').textContent = room.room_status;
+
+        document.getElementById('roomSettingsSummary').innerHTML = `
+          <div><span class="text-muted">Language:</span> <strong>${room.language === 'th' ? 'ไทย (Thai)' : 'English'}</strong></div>
+          <div><span class="text-muted">Difficulty:</span> <strong style="text-transform:capitalize;">${room.difficulty}</strong></div>
+          <div><span class="text-muted">Distance:</span> <strong style="text-transform:capitalize;">${room.race_distance}</strong></div>
+          <div><span class="text-muted">Text Source:</span> <strong style="text-transform:capitalize;">${room.text_source}</strong></div>
+          <div><span class="text-muted">Visibility:</span> <strong style="text-transform:capitalize;">${room.visibility}</strong></div>
+        `;
+
+        // Render lanes 1..max_players
+        const rosterEl = document.getElementById('laneRosterList');
+        let slotsHtml = '';
+        for (let lane = 1; lane <= room.max_players; lane++) {
+          const p = room.players.find((pl) => pl.lane_number === lane) || room.players[lane - 1];
+          if (!p) {
+            slotsHtml += `
+              <div class="lane-slot empty">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="lane-num">L${lane}</div>
+                  <span class="text-muted">Open Drag Lane — Waiting for player...</span>
+                </div>
+              </div>
+            `;
+          } else {
+            const playerIsHost = p.guest_id === room.host_guest_id;
+            const playerIsMe = p.guest_id === guest.guest_id;
+            slotsHtml += `
+              <div class="lane-slot ${playerIsMe ? 'is-me' : ''}">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="lane-num">L${lane}</div>
+                  <span style="width:14px;height:14px;border-radius:50%;background:${p.car_color};"></span>
+                  <div>
+                    <div style="font-weight:800;">
+                      ${window.AppUI.escapeHtml(p.nickname)}
+                      ${playerIsHost ? '<span class="badge badge-orange" style="margin-left:6px;">HOST</span>' : ''}
+                      ${playerIsMe ? '<span class="badge badge-primary" style="margin-left:6px;">YOU</span>' : ''}
+                      ${!p.is_connected ? '<span class="badge badge-danger" style="margin-left:6px;">RECONNECTING...</span>' : ''}
+                    </div>
+                    <div class="text-muted" style="font-size:0.8rem;">${window.AppUI.escapeHtml(p.car_name)}</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${
+                    playerIsHost
+                      ? '<span class="badge badge-green">READY</span>'
+                      : p.is_ready
+                      ? '<span class="badge badge-green">READY</span>'
+                      : '<span class="badge badge-muted">NOT READY</span>'
+                  }
+                  ${
+                    isHost && !playerIsHost
+                      ? `<button type="button" class="btn btn-secondary btn-sm" onclick="window.__transferHost(${p.guest_id})" title="Make Host">Crown</button>
+                         <button type="button" class="btn btn-danger btn-sm" onclick="window.__kickPlayer(${p.guest_id})">Kick</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          }
+        }
+        rosterEl.innerHTML = slotsHtml;
+
+        // Controls visibility
+        document.getElementById('openSettingsModalBtn').style.display = isHost ? 'inline-flex' : 'none';
+        const readyBtn = document.getElementById('toggleReadyBtn');
+        const startBtn = document.getElementById('startRaceBtn');
+        const hintEl = document.getElementById('startHintText');
+
+        if (isHost) {
+          readyBtn.style.display = 'none';
+          startBtn.style.display = 'inline-flex';
+          const othersReady = room.players.filter((p) => p.guest_id !== room.host_guest_id).every((p) => p.is_ready);
+          const canStart = room.players.length >= 2 && othersReady;
+          startBtn.disabled = !canStart;
+          hintEl.textContent = room.players.length < 2
+            ? 'Need at least 2 players in the lobby to start.'
+            : !othersReady
+            ? 'Waiting for all racers to click Ready.'
+            : 'All racers staged! Ready to drop the green light.';
+        } else {
+          startBtn.style.display = 'none';
+          readyBtn.style.display = 'inline-flex';
+          const amReady = Boolean(me && me.is_ready);
+          readyBtn.textContent = amReady ? '✓ Ready (Click to Cancel)' : 'Ready Up';
+          readyBtn.className = amReady ? 'btn btn-green btn-lg' : 'btn btn-orange btn-lg';
+          hintEl.textContent = 'Waiting for the room host to start the race...';
+        }
+      }
+
+      window.__kickPlayer = (targetGuestId) => socket.emit('kick_player', { roomCode, targetGuestId });
+      window.__transferHost = (targetGuestId) => socket.emit('transfer_host', { roomCode, targetGuestId });
+
+      socket.emit('join_room', { roomCode }, (ack) => {
+        if (!ack || !ack.ok) {
+          window.AppUI.showToast(ack?.error || 'Could not join room', 'error');
+          setTimeout(() => (window.location.href = '/join-room.html'), 1500);
+          return;
+        }
+        renderRoom(ack.room);
+      });
+
+      socket.on('room_updated', (data) => {
+        if (data.room) renderRoom(data.room);
+      });
+
+      socket.on('player_joined', (data) => {
+        window.AppUI.showToast(`${data.nickname} entered the strip!`, 'info');
+      });
+
+      socket.on('player_left', (data) => {
+        if (data.nickname) window.AppUI.showToast(`${data.nickname} left the room.`, 'warning');
+      });
+
+      socket.on('kicked_from_room', () => {
+        window.location.href = '/join-room.html';
+      });
+
+      socket.on('countdown', () => {
+        window.location.href = `/race.html?mode=multiplayer&code=${encodeURIComponent(roomCode)}`;
+      });
+
+      socket.on('race_started', () => {
+        window.location.href = `/race.html?mode=multiplayer&code=${encodeURIComponent(roomCode)}`;
+      });
+
+      socket.on('error_message', (err) => {
+        window.AppUI.showToast(err.message || 'Room error', 'error');
+      });
+
+      // Copy Invite URL
+      document.getElementById('copyInviteBtn').addEventListener('click', async () => {
+        const inviteUrl = `${window.location.origin}/join/${roomCode}`;
+        await navigator.clipboard.writeText(inviteUrl);
+        window.AppUI.showToast(`Invite link copied: ${inviteUrl}`, 'success');
+      });
+
+      // Leave Room
+      document.getElementById('leaveRoomBtn').addEventListener('click', () => {
+        socket.emit('leave_room', { roomCode }, () => {
+          window.location.href = '/index.html';
+        });
+      });
+
+      // Toggle Ready
+      document.getElementById('toggleReadyBtn').addEventListener('click', () => {
+        socket.emit('player_ready', { roomCode });
+      });
+
+      // Host Start Race
+      document.getElementById('startRaceBtn').addEventListener('click', () => {
+        socket.emit('start_race', { roomCode });
+      });
+
+      // Change Nickname & sync room
+      document.getElementById('lobbyChangeNickBtn').addEventListener('click', () => window.AppUI.openNicknameModal());
+      window.addEventListener('tdr:guestupdated', () => {
+        socket.emit('join_room', { roomCode });
+      });
+
+      // Quick Car Modal
+      const carModal = document.getElementById('lobbyCarModal');
+      document.getElementById('openQuickCarModalBtn').addEventListener('click', () => carModal.classList.add('open'));
+      document.getElementById('closeLobbyCarModal').addEventListener('click', () => carModal.classList.remove('open'));
+      document.getElementById('saveLobbyCarBtn').addEventListener('click', async () => {
+        const carId = Number(document.getElementById('lobbyCarSelect').value);
+        const carColor = document.getElementById('lobbyColorInput').value;
+        await window.GuestManager.updateCar(carId, carColor);
+        socket.emit('update_player_car', { roomCode, carId, carColor });
+        carModal.classList.remove('open');
+        window.AppUI.showToast('Car updated in lobby!', 'success');
+      });
+
+      // Host Settings Modal
+      const settingsModal = document.getElementById('hostSettingsModal');
+      document.getElementById('openSettingsModalBtn').addEventListener('click', () => {
+        if (!currentRoom) return;
+        document.getElementById('editRoomName').value = currentRoom.room_name;
+        document.getElementById('editMaxPlayers').value = currentRoom.max_players;
+        document.getElementById('editLanguage').value = currentRoom.language;
+        document.getElementById('editDifficulty').value = currentRoom.difficulty;
+        document.getElementById('editDistance').value = currentRoom.race_distance;
+        settingsModal.classList.add('open');
+      });
+      document.getElementById('closeHostSettingsModal').addEventListener('click', () => settingsModal.classList.remove('open'));
+      document.getElementById('hostSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        socket.emit('update_room_settings', {
+          roomCode,
+          settings: {
+            roomName: document.getElementById('editRoomName').value,
+            maxPlayers: Number(document.getElementById('editMaxPlayers').value),
+            language: document.getElementById('editLanguage').value,
+            difficulty: document.getElementById('editDifficulty').value,
+            raceDistance: document.getElementById('editDistance').value,
+            textSource: currentRoom.text_source,
+            customText: currentRoom.custom_text,
+            visibility: currentRoom.visibility
+          }
+        });
+        settingsModal.classList.remove('open');
+      });
+    });
+  </script>
+  <script src="/js/car-aero-fx.js"></script>
+  <script src="/js/typing-box-enhancer.js"></script>
+</body>
+</html>

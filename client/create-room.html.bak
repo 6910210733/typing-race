@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Multiplayer Room — Typing Drag Racing</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-badge">
+          <img src="/assets/icons/logo.svg" alt="Typing Drag Racing" width="26" height="26" />
+        </div>
+        <div class="brand-text">TYPING <span>DRAG</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="/car-selection.html" class="nav-link" data-i18n="nav_garage">Garage</a>
+        <a href="/create-room.html" class="nav-link active" data-i18n="nav_create">Create Room</a>
+        <a href="/join-room.html" class="nav-link" data-i18n="nav_join">Join Room</a>
+        <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
+        <a href="/leaderboard.html" class="nav-link" data-i18n="nav_leaderboard">Leaderboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="guest-pill" id="navGuestPill" title="Edit Nickname">
+          <span class="guest-dot"></span>
+          <span id="navGuestName">Racer</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container page-wrapper" style="max-width:740px;">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Create Drag Racing Room</h1>
+        <p class="section-subtitle">Configure your private or public drag strip lobby for 2 to 8 racers.</p>
+      </div>
+    </div>
+
+    <form id="createRoomForm" class="card">
+      <div class="form-group">
+        <label class="form-label" for="roomName">Room Name</label>
+        <input type="text" id="roomName" class="form-input" value="Midnight Drag Strip" maxlength="40" required />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="maxPlayers">Maximum Players (2–8)</label>
+          <select id="maxPlayers" class="form-select">
+            <option value="2">2 Players</option>
+            <option value="3">3 Players</option>
+            <option value="4" selected>4 Players</option>
+            <option value="5">5 Players</option>
+            <option value="6">6 Players</option>
+            <option value="7">7 Players</option>
+            <option value="8">8 Players</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="visibility">Room Visibility</label>
+          <select id="visibility" class="form-select">
+            <option value="public" selected>Public (Listed in Join Room)</option>
+            <option value="private">Private (Invite Link / Code Only)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label" for="language">Language</label>
+          <select id="language" class="form-select">
+            <option value="en" selected>English (WPM)</option>
+            <option value="th">ไทย / Thai (CPM)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="difficulty">Difficulty</label>
+          <select id="difficulty" class="form-select">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="raceDistance">Race Distance</label>
+          <select id="raceDistance" class="form-select">
+            <option value="short">Short</option>
+            <option value="medium" selected>Medium</option>
+            <option value="long">Long</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="textSource">Typing Text Source</label>
+        <select id="textSource" class="form-select">
+          <option value="random" selected>Random Curated Passage</option>
+          <option value="custom">Custom Text Passage</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="customTextGroup" style="display:none;">
+        <div style="display:flex;justify-content:space-between;">
+          <label class="form-label" for="customText">Custom Race Text (20–500 visible characters)</label>
+          <span id="customCharCount" class="text-muted" style="font-size:0.8rem;">0 / 500</span>
+        </div>
+        <textarea id="customText" class="form-textarea" rows="3" maxlength="600" placeholder="Enter custom English or Thai text for your drag race..."></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+        <a href="/index.html" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-green btn-lg" id="submitRoomBtn">Create & Enter Lobby</button>
+      </div>
+    </form>
+  </main>
+
+  
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>TYPING DRAG RACING</strong> — Straight-Line Arcade Typing Motorsport</div>
+      <div data-i18n="guest_notice">Guest Mode is device-based. Export your Recovery Code in Statistics to back up or transfer your profile.</div>
+    </div>
+  </footer>
+
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/guest.js"></script>
+  <script src="/js/typing-engine.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await window.AppUI.initCommon();
+
+      const textSourceEl = document.getElementById('textSource');
+      const customGroup = document.getElementById('customTextGroup');
+      const customTextEl = document.getElementById('customText');
+      const countEl = document.getElementById('customCharCount');
+
+      textSourceEl.addEventListener('change', () => {
+        customGroup.style.display = textSourceEl.value === 'custom' ? 'flex' : 'none';
+      });
+
+      customTextEl.addEventListener('input', () => {
+        const len = window.TypingEngine.segmentGraphemes(customTextEl.value).length;
+        countEl.textContent = `${len} / 500`;
+      });
+
+      document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitRoomBtn');
+        btn.disabled = true;
+
+        try {
+          const payload = {
+            roomName: document.getElementById('roomName').value,
+            maxPlayers: Number(document.getElementById('maxPlayers').value),
+            visibility: document.getElementById('visibility').value,
+            language: document.getElementById('language').value,
+            difficulty: document.getElementById('difficulty').value,
+            raceDistance: document.getElementById('raceDistance').value,
+            textSource: textSourceEl.value,
+            customText: customTextEl.value
+          };
+
+          const res = await window.ApiClient.post('/api/rooms', payload);
+          window.location.href = `/lobby.html?code=${encodeURIComponent(res.roomCode)}`;
+        } catch (err) {
+          window.AppUI.showToast(err.message || 'Failed to create room', 'error');
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

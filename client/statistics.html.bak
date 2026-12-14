@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player Statistics — Typing Drag Racing</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/statistics.css" />
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-badge">
+          <img src="/assets/icons/logo.svg" alt="Typing Drag Racing" width="26" height="26" />
+        </div>
+        <div class="brand-text">TYPING <span>DRAG</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="/car-selection.html" class="nav-link" data-i18n="nav_garage">Garage</a>
+        <a href="/create-room.html" class="nav-link" data-i18n="nav_create">Create Room</a>
+        <a href="/join-room.html" class="nav-link" data-i18n="nav_join">Join Room</a>
+        <a href="/statistics.html" class="nav-link active" data-i18n="nav_stats">Statistics</a>
+        <a href="/leaderboard.html" class="nav-link" data-i18n="nav_leaderboard">Leaderboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="guest-pill" id="navGuestPill" title="Edit Nickname">
+          <span class="guest-dot"></span>
+          <span id="navGuestName">Racer</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container page-wrapper">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Telemetry & Race Statistics</h1>
+        <p class="section-subtitle">Track solo and multiplayer typing performance across English and Thai.</p>
+      </div>
+      <button type="button" class="btn btn-secondary" id="openBackupModalBtn">Backup / Restore Guest ID</button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <span class="text-muted" style="font-size:0.82rem;font-weight:700;">FILTERS:</span>
+      <select id="filterTimeframe" class="form-select" style="width:auto;">
+        <option value="all" selected>All Time</option>
+        <option value="7d">Last 7 Days</option>
+        <option value="30d">Last 30 Days</option>
+      </select>
+      <select id="filterMode" class="form-select" style="width:auto;">
+        <option value="all" selected>All Modes (Solo + Multiplayer)</option>
+        <option value="solo">Solo Mode Only</option>
+        <option value="multiplayer">Multiplayer Only</option>
+      </select>
+      <select id="filterLanguage" class="form-select" style="width:auto;">
+        <option value="all" selected>All Languages</option>
+        <option value="en">English (WPM)</option>
+        <option value="th">Thai / ไทย (CPM)</option>
+      </select>
+    </div>
+
+    <!-- 9 KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Races</div><div class="kpi-val" id="statTotalRaces">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Wins</div><div class="kpi-val text-green" id="statTotalWins">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-val" id="statWinRate">0%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Best WPM</div><div class="kpi-val text-primary" id="statBestWpm">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Average WPM</div><div class="kpi-val" id="statAvgWpm">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Best CPM</div><div class="kpi-val text-green" id="statBestCpm">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Average Accuracy</div><div class="kpi-val text-orange" id="statAvgAcc">0%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Fastest Time</div><div class="kpi-val" id="statFastestTime">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Characters</div><div class="kpi-val" id="statTotalChars">0</div></div>
+    </div>
+
+    <!-- Performance Charts -->
+    <div class="grid-2" style="margin-bottom:24px;">
+      <section class="card chart-card">
+        <h2 class="section-title" style="font-size:1.1rem;margin-bottom:12px;">WPM & CPM Speed Progression</h2>
+        <div class="chart-canvas-wrap"><canvas id="wpmHistoryChart"></canvas></div>
+      </section>
+      <section class="card chart-card">
+        <h2 class="section-title" style="font-size:1.1rem;margin-bottom:12px;">Typing Accuracy Trend (%)</h2>
+        <div class="chart-canvas-wrap"><canvas id="accHistoryChart"></canvas></div>
+      </section>
+    </div>
+
+    <!-- Race History Table -->
+    <section class="card">
+      <div class="section-header">
+        <h2 class="section-title">Completed Race History</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="arcade-table">
+          <thead>
+            <tr>
+              <th>Result</th>
+              <th>Mode</th>
+              <th>Category</th>
+              <th>WPM</th>
+              <th>CPM</th>
+              <th>Accuracy</th>
+              <th>Time</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Guest Recovery Backup Modal -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Guest Identity Backup</h3>
+        <button type="button" class="modal-close" id="closeBackupModalBtn">&times;</button>
+      </div>
+      <p class="text-muted" style="font-size:0.86rem;margin-bottom:12px;">
+        Your Guest ID is tied to this browser. Copy this recovery code to transfer your stats and cars to another browser or device.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Your Recovery Backup Code</label>
+        <textarea id="exportCodeArea" class="form-textarea" rows="3" readonly></textarea>
+        <button type="button" class="btn btn-secondary btn-sm" id="copyBackupBtn" style="align-self:flex-start;">Copy Code</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <form id="restoreBackupForm">
+        <div class="form-group">
+          <label class="form-label" for="restoreCodeInput">Restore From Backup Code</label>
+          <input type="text" id="restoreCodeInput" class="form-input" placeholder="Paste TDR-... recovery code" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Restore Profile</button>
+      </form>
+    </div>
+  </div>
+
+  
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>TYPING DRAG RACING</strong> — Straight-Line Arcade Typing Motorsport</div>
+      <div data-i18n="guest_notice">Guest Mode is device-based. Export your Recovery Code in Statistics to back up or transfer your profile.</div>
+    </div>
+  </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/guest.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/statistics.js"></script>
+</body>
+</html>

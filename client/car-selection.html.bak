@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Garage — Typing Drag Racing</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/home.css" />
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-badge">
+          <img src="/assets/icons/logo.svg" alt="Typing Drag Racing" width="26" height="26" />
+        </div>
+        <div class="brand-text">TYPING <span>DRAG</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="/car-selection.html" class="nav-link active" data-i18n="nav_garage">Garage</a>
+        <a href="/create-room.html" class="nav-link" data-i18n="nav_create">Create Room</a>
+        <a href="/join-room.html" class="nav-link" data-i18n="nav_join">Join Room</a>
+        <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
+        <a href="/leaderboard.html" class="nav-link" data-i18n="nav_leaderboard">Leaderboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="guest-pill" id="navGuestPill" title="Edit Nickname">
+          <span class="guest-dot"></span>
+          <span id="navGuestName">Racer</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container page-wrapper">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Arcade Drag Garage</h1>
+        <p class="section-subtitle">Select from 8 custom drag machines and paint your signature racing livery.</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="/race.html?mode=solo" class="btn btn-secondary">Test on Strip</a>
+        <button type="button" class="btn btn-green" id="confirmCarBtn">Save & Confirm Car</button>
+      </div>
+    </div>
+
+    <!-- Live Animated Preview Stage -->
+    <section class="card card-highlight" style="margin-bottom:24px;">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <canvas id="garagePreviewCanvas" width="460" height="165" style="width:100%;height:165px;border-radius:12px;background:#10131C;display:block;"></canvas>
+        </div>
+        <div>
+          <span class="badge badge-primary" id="previewCategory">SUPERCAR</span>
+          <h2 id="previewCarName" style="font-size:1.75rem;font-weight:900;margin:8px 0 4px;">Apex GT</h2>
+          <p class="text-muted" id="previewCarNameTh" style="margin-bottom:14px;">เอเพ็กซ์ จีที</p>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:4px;">
+              <span>TOP SPEED RATING</span><span id="statSpeedVal">92</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="statSpeedBar" style="width:92%;"></div></div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:4px;">
+              <span>LAUNCH ACCELERATION</span><span id="statAccelVal">90</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="statAccelBar" style="width:90%;background:var(--neon-green);"></div></div>
+          </div>
+
+          <div>
+            <div class="form-label" style="margin-bottom:8px;">PAINT LIVERY COLOR</div>
+            <div class="swatch-row" id="colorSwatches"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Starter Cars Grid -->
+    <div class="car-grid" id="carSelectionGrid"></div>
+  </main>
+
+  
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>TYPING DRAG RACING</strong> — Straight-Line Arcade Typing Motorsport</div>
+      <div data-i18n="guest_notice">Guest Mode is device-based. Export your Recovery Code in Statistics to back up or transfer your profile.</div>
+    </div>
+  </footer>
+
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/guest.js"></script>
+  <script src="/js/car-sprites.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    const FALLBACK_CARS = [
+      { car_id: 1, car_slug: 'apex-gt', car_name: 'Apex GT', car_name_th: 'เอเพ็กซ์ จีที', category: 'Supercar', default_color: '#5B8CFF', top_speed_stat: 92, accel_stat: 90 },
+      { car_id: 2, car_slug: 'nitro-muscle', car_name: 'Nitro Muscle V8', car_name_th: 'ไนโตร มัสเซิล V8', category: 'Muscle', default_color: '#FF9F43', top_speed_stat: 90, accel_stat: 95 },
+      { car_id: 3, car_slug: 'cyber-drift', car_name: 'Cyber Pulse RX', car_name_th: 'ไซเบอร์ พัลส์ RX', category: 'Tuner', default_color: '#69F0AE', top_speed_stat: 89, accel_stat: 93 },
+      { car_id: 4, car_slug: 'phantom-f1', car_name: 'Phantom Formula', car_name_th: 'แฟนธอม ฟอร์มูล่า', category: 'Open-Wheel', default_color: '#FF5252', top_speed_stat: 98, accel_stat: 91 },
+      { car_id: 5, car_slug: 'thunder-bolt', car_name: 'Thunder Bolt EV', car_name_th: 'ธันเดอร์ โบลต์ EV', category: 'Hyper EV', default_color: '#00E5FF', top_speed_stat: 91, accel_stat: 98 },
+      { car_id: 6, car_slug: 'vortex-pro', car_name: 'Vortex Pro Stock', car_name_th: 'วอร์เท็กซ์ โปร สต็อก', category: 'Dragster', default_color: '#E040FB', top_speed_stat: 97, accel_stat: 94 },
+      { car_id: 7, car_slug: 'blaze-rally', car_name: 'Blaze Turbo RS', car_name_th: 'เบลซ เทอร์โบ RS', category: 'Street RS', default_color: '#FFD740', top_speed_stat: 87, accel_stat: 92 },
+      { car_id: 8, car_slug: 'eclipse-proto', car_name: 'Eclipse Prototype', car_name_th: 'อีคลิปส์ โปรโตไทป์', category: 'Hypercar', default_color: '#40C4FF', top_speed_stat: 95, accel_stat: 92 }
+    ];
+
+    const PAINT_PALETTE = [
+      '#5B8CFF', '#69F0AE', '#FF9F43', '#FF5252', '#00E5FF',
+      '#E040FB', '#FFD740', '#FFFFFF', '#40C4FF', '#FF6E40'
+    ];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const guest = await window.AppUI.initCommon();
+      let cars = FALLBACK_CARS;
+      try {
+        const res = await window.ApiClient.get('/api/cars');
+        if (res.cars && res.cars.length) cars = res.cars;
+      } catch {}
+
+      let selectedCarId = (guest && guest.selected_car_id) || 1;
+      let selectedColor = (guest && guest.selected_color) || '#5B8CFF';
+
+      const grid = document.getElementById('carSelectionGrid');
+      const swatchesEl = document.getElementById('colorSwatches');
+
+      function getSelectedCar() {
+        return cars.find((c) => c.car_id === selectedCarId) || cars[0];
+      }
+
+      function updateStageDetails() {
+        const car = getSelectedCar();
+        document.getElementById('previewCategory').textContent = car.category;
+        document.getElementById('previewCarName').textContent = car.car_name;
+        document.getElementById('previewCarNameTh').textContent = car.car_name_th;
+        document.getElementById('statSpeedVal').textContent = car.top_speed_stat;
+        document.getElementById('statSpeedBar').style.width = `${car.top_speed_stat}%`;
+        document.getElementById('statAccelVal').textContent = car.accel_stat;
+        document.getElementById('statAccelBar').style.width = `${car.accel_stat}%`;
+
+        document.querySelectorAll('.car-card').forEach((card) => {
+          card.classList.toggle('selected', Number(card.dataset.carId) === selectedCarId);
+        });
+        document.querySelectorAll('.color-swatch').forEach((sw) => {
+          sw.classList.toggle('active', sw.dataset.color.toUpperCase() === selectedColor.toUpperCase());
+        });
+      }
+
+      // Render color swatches
+      swatchesEl.innerHTML = PAINT_PALETTE.map((hex) => `
+        <button type="button" class="color-swatch" data-color="${hex}" style="background:${hex};" title="${hex}"></button>
+      `).join('');
+
+      swatchesEl.querySelectorAll('.color-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedColor = btn.dataset.color;
+          updateStageDetails();
+        });
+      });
+
+      // Render 8 car cards with mini static canvas render
+      grid.innerHTML = cars.map((car) => `
+        <div class="car-card" data-car-id="${car.car_id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-muted">${car.category}</span>
+            <span style="width:12px;height:12px;border-radius:50%;background:${car.default_color};"></span>
+          </div>
+          <canvas class="mini-car-canvas" data-slug="${car.car_slug}" data-color="${car.default_color}" width="240" height="86" style="width:100%;height:86px;background:#12151E;border-radius:10px;"></canvas>
+          <div>
+            <div style="font-weight:800;font-size:1.05rem;">${car.car_name}</div>
+            <div class="text-muted" style="font-size:0.82rem;">${car.car_name_th}</div>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.mini-car-canvas').forEach((c) => {
+        const ctx = c.getContext('2d');
+        window.CarSprites.drawCar(ctx, {
+          slug: c.dataset.slug,
+          color: c.dataset.color,
+          x: 34,
+          y: 14,
+          width: 172,
+          height: 60
+        });
+      });
+
+      grid.querySelectorAll('.car-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          selectedCarId = Number(card.dataset.carId);
+          const car = getSelectedCar();
+          selectedColor = car.default_color;
+          updateStageDetails();
+        });
+      });
+
+      updateStageDetails();
+
+      // Animate stage canvas
+      const stageCanvas = document.getElementById('garagePreviewCanvas');
+      const sCtx = stageCanvas.getContext('2d');
+      let wheelAngle = 0;
+      let roadOffset = 0;
+
+      function animateGarage() {
+        wheelAngle += 0.22;
+        roadOffset = (roadOffset + 6) % 40;
+        const w = stageCanvas.width;
+        const h = stageCanvas.height;
+
+        sCtx.fillStyle = '#10131C';
+        sCtx.fillRect(0, 0, w, h);
+
+        // Moving asphalt lines
+        sCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        sCtx.lineWidth = 2;
+        sCtx.setLineDash([20, 20]);
+        sCtx.lineDashOffset = roadOffset;
+        sCtx.beginPath();
+        sCtx.moveTo(0, h - 22);
+        sCtx.lineTo(w, h - 22);
+        sCtx.stroke();
+        sCtx.setLineDash([]);
+
+        const car = getSelectedCar();
+        window.CarSprites.drawCar(sCtx, {
+          slug: car.car_slug,
+          color: selectedColor,
+          x: 95,
+          y: 36,
+          width: 270,
+          height: 98,
+          wheelAngle
+        });
+
+        requestAnimationFrame(animateGarage);
+      }
+      requestAnimationFrame(animateGarage);
+
+      // Save & Confirm selection
+      document.getElementById('confirmCarBtn').addEventListener('click', async () => {
+        try {
+          await window.GuestManager.updateCar(selectedCarId, selectedColor);
+          window.AppUI.showToast('Car & paint saved to your profile!', 'success');
+        } catch (err) {
+          window.AppUI.showToast(err.message || 'Failed to save car', 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

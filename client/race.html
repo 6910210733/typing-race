@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/js/tdr-core-fix.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Racing Arena — Typing Drag Racing</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/race.css" />
+  <link rel="stylesheet" href="/css/modern-arcade-ui.css">
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-badge">
+          <img src="/assets/icons/logo.svg" alt="Typing Drag Racing" width="26" height="26" />
+        </div>
+        <div class="brand-text">TYPING <span>DRAG</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="/car-selection.html" class="nav-link" data-i18n="nav_garage">Garage</a>
+        <a href="/create-room.html" class="nav-link" data-i18n="nav_create">Create Room</a>
+        <a href="/join-room.html" class="nav-link" data-i18n="nav_join">Join Room</a>
+        <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
+        <a href="/leaderboard.html" class="nav-link" data-i18n="nav_leaderboard">Leaderboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="guest-pill" id="navGuestPill" title="Edit Nickname">
+          <span class="guest-dot"></span>
+          <span id="navGuestName">Racer</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container page-wrapper" style="padding-top:14px;">
+    <div class="race-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge badge-green" id="raceModeBadge">SOLO TIME TRIAL</span>
+        <span class="text-muted" style="font-size:0.86rem;">Straight-Line Drag Strip · Side View</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="soundMuteBtn">🔊 Sound</button>
+        <input type="range" id="soundVolSlider" min="0" max="1" step="0.05" value="0.45" style="width:85px;" aria-label="Volume" />
+        <button type="button" class="btn btn-secondary btn-sm" id="soloRestartBtn" style="display:none;">Restart</button>
+        <a href="/index.html" class="btn btn-danger btn-sm">Exit</a>
+      </div>
+    </div>
+
+    <!-- Side-View Horizontal Drag Strip Canvas -->
+    <div class="arena-stage">
+      <canvas id="raceCanvas"></canvas>
+      <div class="countdown-overlay" id="countdownOverlay">
+        <div class="countdown-number" id="countdownNumber">3</div>
+        <div id="countdownSub" style="margin-top:10px;font-weight:800;letter-spacing:0.08em;color:var(--white);"></div>
+      </div>
+    </div>
+
+    <!-- Live Typing & Speed Telemetry -->
+    <div class="telemetry-grid">
+      <div class="telemetry-box">
+        <div class="telemetry-label">SPEED (WPM)</div>
+        <div class="telemetry-value text-green" id="metricWpm">0</div>
+      </div>
+      <div class="telemetry-box">
+        <div class="telemetry-label">THAI / CHAR CPM</div>
+        <div class="telemetry-value text-primary" id="metricCpm">0</div>
+      </div>
+      <div class="telemetry-box">
+        <div class="telemetry-label">ACCURACY</div>
+        <div class="telemetry-value text-orange" id="metricAccuracy">100.0%</div>
+      </div>
+      <div class="telemetry-box">
+        <div class="telemetry-label">CHARACTERS</div>
+        <div class="telemetry-value" id="metricChars">0 / 0</div>
+      </div>
+      <div class="telemetry-box">
+        <div class="telemetry-label">DISTANCE</div>
+        <div class="telemetry-value" id="metricProgress">0%</div>
+      </div>
+    </div>
+
+    <!-- Typing Deck -->
+    <section class="typing-deck" id="typingDeck">
+      <div class="target-text-display" id="targetTextDisplay">Preparing drag strip...</div>
+      <div class="typing-input-row">
+        <input
+          type="text"
+          id="typingCaptureInput"
+          class="typing-capture-input"
+          placeholder="Click here or start typing as soon as GO! flashes..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        />
+      </div>
+      <div class="mobile-notice">
+        External physical keyboard recommended for peak drag racing speed. Tap the input field above to type on mobile.
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/guest.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/typing-engine.js"></script>
+  <script src="/js/car-sprites.js"></script>
+  <script src="/js/car-animation.js"></script>
+  <script src="/js/game-engine.js"></script>
+  <script src="/js/sound-engine.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/race-manager.js"></script>
+  <script src="/js/car-aero-fx.js"></script>
+  <script src="/js/typing-box-enhancer.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/js/tdr-core-fix.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Race Results — Typing Drag Racing</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/statistics.css" />
+  <link rel="stylesheet" href="/css/modern-arcade-ui.css">
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-badge">
+          <img src="/assets/icons/logo.svg" alt="Typing Drag Racing" width="26" height="26" />
+        </div>
+        <div class="brand-text">TYPING <span>DRAG</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="/car-selection.html" class="nav-link" data-i18n="nav_garage">Garage</a>
+        <a href="/create-room.html" class="nav-link" data-i18n="nav_create">Create Room</a>
+        <a href="/join-room.html" class="nav-link" data-i18n="nav_join">Join Room</a>
+        <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
+        <a href="/leaderboard.html" class="nav-link" data-i18n="nav_leaderboard">Leaderboard</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="guest-pill" id="navGuestPill" title="Edit Nickname">
+          <span class="guest-dot"></span>
+          <span id="navGuestName">Racer</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <main class="container page-wrapper" style="max-width:960px;">
+    <!-- Winner Spotlight Banner -->
+    <section class="card card-highlight" style="text-align:center;margin-bottom:24px;">
+      <div class="badge badge-orange" style="margin-bottom:10px;">CHECKERED FLAG</div>
+      <h1 id="winnerTitle" style="font-size:2.1rem;font-weight:900;margin-bottom:6px;">Race Complete!</h1>
+      <p id="raceSubtitle" class="text-muted" style="margin-bottom:16px;"></p>
+      <div id="personalBestBanner" style="display:none;margin-bottom:14px;">
+        <span class="badge badge-green" style="font-size:0.9rem;padding:6px 14px;">★ NEW PERSONAL BEST SPEED!</span>
+      </div>
+      <canvas id="winnerCarCanvas" width="320" height="105" style="margin:0 auto;display:block;"></canvas>
+    </section>
+
+    <!-- Personal Race Metrics -->
+    <div class="kpi-grid" id="myResultMetrics"></div>
+
+    <!-- Full Standings Table -->
+    <section class="card" style="margin-bottom:24px;">
+      <div class="section-header">
+        <h2 class="section-title">Official Drag Strip Standings</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="arcade-table">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Racer</th>
+              <th>Machine</th>
+              <th>Finish Time</th>
+              <th>Avg WPM</th>
+              <th>Max WPM</th>
+              <th>CPM</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="resultsStandingsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Post-Race Actions -->
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-green btn-lg" id="raceAgainBtn">Race Again</button>
+      <a href="/statistics.html" class="btn btn-primary btn-lg">View Statistics</a>
+      <a href="/index.html" class="btn btn-secondary btn-lg">Return Home</a>
+    </div>
+  </main>
+
+  
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>TYPING DRAG RACING</strong> — Straight-Line Arcade Typing Motorsport</div>
+      <div data-i18n="guest_notice">Guest Mode is device-based. Export your Recovery Code in Statistics to back up or transfer your profile.</div>
+    </div>
+  </footer>
+
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/guest.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/car-sprites.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const guest = await window.AppUI.initCommon();
+      const params = new URLSearchParams(window.location.search);
+      const raceId = params.get('raceId');
+      const mode = params.get('mode') || 'solo';
+      const roomCode = (params.get('code') || '').toUpperCase();
+
+      if (!raceId) {
+        window.location.href = '/index.html';
+        return;
+      }
+
+      const data = await window.ApiClient.get(`/api/races/${encodeURIComponent(raceId)}/results`);
+      const race = data.race;
+      const results = data.results || [];
+      const winner = results[0];
+      const mine = results.find((r) => r.guest_id === guest.guest_id) || winner;
+
+      if (winner) {
+        document.getElementById('winnerTitle').textContent =
+          race.race_mode === 'solo'
+            ? `${winner.nickname} Finished!`
+            : `Winner: ${winner.nickname}`;
+        document.getElementById('raceSubtitle').textContent =
+          `${race.race_mode.toUpperCase()} · ${race.language.toUpperCase()} · ${race.difficulty.toUpperCase()} · ${race.race_distance.toUpperCase()}`;
+
+        const wCanvas = document.getElementById('winnerCarCanvas');
+        const wCtx = wCanvas.getContext('2d');
+        window.CarSprites.drawCar(wCtx, {
+          slug: winner.car_slug || 'apex-gt',
+          color: winner.car_color || '#5B8CFF',
+          x: 60,
+          y: 16,
+          width: 200,
+          height: 74
+        });
+      }
+
+      if (mine && mine.is_personal_best) {
+        document.getElementById('personalBestBanner').style.display = 'block';
+      }
+
+      if (mine) {
+        document.getElementById('myResultMetrics').innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">FINISH TIME</div><div class="kpi-val text-primary">${window.AppUI.formatDurationMs(mine.finish_time_ms)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">AVERAGE WPM</div><div class="kpi-val text-green">${Number(mine.average_wpm).toFixed(1)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">MAX BURST WPM</div><div class="kpi-val">${Number(mine.max_wpm).toFixed(1)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">CPM</div><div class="kpi-val">${Math.round(mine.cpm)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">ACCURACY</div><div class="kpi-val text-orange">${Number(mine.accuracy).toFixed(1)}%</div></div>
+        `;
+      }
+
+      document.getElementById('resultsStandingsBody').innerHTML = results.map((r) => `
+        <tr style="${r.guest_id === guest.guest_id ? 'background:rgba(91,140,255,0.12);' : ''}">
+          <td style="font-weight:900;">#${r.finish_position}</td>
+          <td style="font-weight:700;">${window.AppUI.escapeHtml(r.nickname)}</td>
+          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.car_color};margin-right:6px;"></span>${window.AppUI.escapeHtml(r.car_name)}</td>
+          <td>${window.AppUI.formatDurationMs(r.finish_time_ms)}</td>
+          <td style="font-weight:800;color:var(--neon-green);">${Number(r.average_wpm).toFixed(1)}</td>
+          <td>${Number(r.max_wpm).toFixed(1)}</td>
+          <td>${Math.round(r.cpm)}</td>
+          <td>${Number(r.accuracy).toFixed(1)}%</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('raceAgainBtn').addEventListener('click', () => {
+        if (mode === 'multiplayer' && roomCode) {
+          const socket = window.SocketClient.connect();
+          socket.emit('request_rematch', { roomCode }, () => {
+            window.location.href = `/lobby.html?code=${encodeURIComponent(roomCode)}`;
+          });
+        } else {
+          window.location.href = `/race.html?mode=solo&lang=${race.language}&diff=${race.difficulty}&dist=${race.race_distance}`;
+        }
+      });
+    });
+  </script>
+  <script src="/js/car-aero-fx.js"></script>
+  <script src="/js/typing-box-enhancer.js"></script>
+</body>
+</html>
