@@ -1,54 +1,332 @@
 /* ==========================================================================
-   TYPING DRAG RACING — MULTI-LINE WRAPPED PROMPT & 1-TO-1 BACKSPACE THEME (v15)
-   - Multi-line wrapped paragraph inside 960px container
-   - Zero-width floating red typo indicator (lines NEVER drop down on typo)
-   - Clean single-layer Telemetry HUD + Red/Green Drag Starting Light
+   TYPING DRAG RACING — V16 FULL-SITE MOTORSPORT COCKPIT & PADDOCK UI OVERHAUL
+   - Pure CSS visual overhaul across ALL pages (Home, Garage, Create/Join Room,
+     Race Track, Statistics, Leaderboard)
+   - ZERO changes to DOM structure, IDs, JS events, Socket.IO, or V15 audio/prompts!
    ========================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
 :root {
-  --bg-void: #050811;
-  --bg-asphalt: #080d1a;
-  --bg-panel: rgba(13, 20, 38, 0.92);
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --accent-cyan: #00f0ff;
-  --accent-blue: #3b82f6;
-  --accent-emerald: #10b981;
-  --accent-amber: #eab308;
-  --accent-crimson: #ff3b5c;
-  --text-main: #f8fafc;
-  --text-dim: #94a3b8;
+  --bg-obsidian: #07090e;
+  --bg-carbon: #0d111a;
+  --bg-panel: rgba(16, 21, 33, 0.88);
+  --bg-panel-elevated: rgba(22, 29, 45, 0.94);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(0, 245, 212, 0.35);
+
+  --neon-cyan: #00f5d4;
+  --neon-amber: #ffbe0b;
+  --neon-crimson: #ff2a5f;
+  --neon-blue: #3a86ff;
+  --neon-emerald: #10b981;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --font-display: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+  --font-body: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Sans Thai', monospace;
 }
 
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #060a14;
+  background: #06080d;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.35);
+  background: linear-gradient(180deg, rgba(0, 245, 212, 0.4), rgba(58, 134, 255, 0.4));
   border-radius: 999px;
 }
 
+/* ==========================================================================
+   1. GLOBAL STAGE & CARBON-FIBER TELEMETRY BACKDROP
+   ========================================================================== */
 body {
-  background-color: var(--bg-void) !important;
+  font-family: var(--font-body) !important;
+  background-color: var(--bg-obsidian) !important;
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(0, 240, 255, 0.11), transparent 65%),
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px) !important;
-  background-size: 100% 100%, 36px 36px, 36px 36px !important;
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(0, 245, 212, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 88% 12%, rgba(255, 42, 95, 0.08), transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(rgba(0, 245, 212, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 212, 0.025) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 14px 14px, 44px 44px, 44px 44px !important;
   background-attachment: fixed !important;
-  color: var(--text-main) !important;
+  color: var(--text-primary) !important;
+  letter-spacing: 0.01em;
 }
 
+h1, h2, h3, h4, .brand, .logo, [class*="title"], [class*="heading"] {
+  font-family: var(--font-display) !important;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   2. SLEEK FLOATING TOP NAVIGATION BAR
+   ========================================================================== */
 header, nav, .navbar, .topbar {
-  background: rgba(7, 12, 24, 0.92) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  background: rgba(9, 12, 20, 0.86) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(0, 245, 212, 0.16) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
 }
 
-/* Hide any native HTML 3-2-1 countdown text overlay */
+header a, nav a, .navbar a, .topbar a {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+header a:hover, nav a:hover, .navbar a:hover, .topbar a:hover {
+  color: var(--neon-cyan) !important;
+  background: rgba(0, 245, 212, 0.08) !important;
+  transform: translateY(-1px);
+}
+
+header a.active, nav a.active, .navbar a.active, .topbar a.active,
+header a[aria-current="page"], nav a[aria-current="page"] {
+  color: #041014 !important;
+  background: linear-gradient(135deg, var(--neon-cyan), #38bdf8) !important;
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.38) !important;
+}
+
+/* ==========================================================================
+   3. GLASSMORPHIC CARBON CARDS & HERO PADDOCK PANELS
+   ========================================================================== */
+main > section,
+main > div > section,
+.card,
+.panel,
+.hero,
+.hero-card,
+.box,
+.widget,
+[class*="card"]:not(.tdr-coop-lang-card),
+[class*="panel"]:not(.tdr-monkeytype-stage) {
+  background: linear-gradient(165deg, rgba(19, 25, 40, 0.9), rgba(10, 14, 24, 0.95)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(12px) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+main > section:hover,
+.card:hover,
+.panel:hover {
+  border-color: rgba(0, 245, 212, 0.22) !important;
+}
+
+/* Hero Headline Accent */
+main h1 {
+  font-size: clamp(2.1rem, 4vw, 3.35rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  text-transform: uppercase;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.6);
+}
+
+main h1 span,
+main h1 strong,
+main h1 em {
+  background: linear-gradient(90deg, var(--neon-cyan), #3a86ff 55%, var(--neon-amber)) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.28));
+}
+
+/* ==========================================================================
+   4. MOTORSPORT ACTION BUTTONS (CUT-CORNER / PADDOCK IGNITION STYLE)
+   ========================================================================== */
+button:not(.tdr-pill-btn):not(.tdr-dropdown-trigger):not(.tdr-dropdown-item):not(.tdr-mt-restart-icon),
+a.btn,
+.btn,
+[role="button"]:not(.tdr-pill-btn) {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  border-radius: 12px !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease !important;
+  position: relative;
+  overflow: hidden;
+}
+
+button:not(.tdr-pill-btn):not(.tdr-dropdown-trigger):not(.tdr-dropdown-item):not(.tdr-mt-restart-icon):hover,
+a.btn:hover,
+.btn:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.08) !important;
+}
+
+button:not(.tdr-pill-btn):not(.tdr-dropdown-trigger):not(.tdr-dropdown-item):not(.tdr-mt-restart-icon):active,
+a.btn:active,
+.btn:active {
+  transform: translateY(0px) scale(0.98) !important;
+}
+
+/* Primary Green / Cyan Launch Buttons */
+button[class*="green"],
+button[class*="emerald"],
+button[class*="primary"],
+a[class*="green"],
+a[class*="primary"],
+.btn-primary,
+.btn-success {
+  background: linear-gradient(135deg, #00f5d4 0%, #10b981 100%) !important;
+  color: #031511 !important;
+  border: none !important;
+  box-shadow:
+    0 10px 26px rgba(0, 245, 212, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Secondary Blue / Create Room Buttons */
+button[class*="blue"],
+button[class*="info"],
+a[class*="blue"],
+.btn-info {
+  background: linear-gradient(135deg, #3a86ff 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(147, 197, 253, 0.3) !important;
+  box-shadow:
+    0 10px 26px rgba(58, 134, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Neutral / Dark Tactical Buttons */
+button[class*="secondary"],
+button[class*="dark"],
+button[class*="ghost"],
+.btn-secondary {
+  background: rgba(24, 32, 50, 0.92) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ==========================================================================
+   5. SELECT DROPDOWNS, INPUTS, TABLES (LEADERBOARD / STATS / GARAGE)
+   ========================================================================== */
+select {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  background-color: rgba(11, 16, 28, 0.96) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(0, 245, 212, 0.26) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+select:hover, select:focus {
+  border-color: var(--neon-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.14) !important;
+  outline: none !important;
+}
+
+/* Non-race input fields (Join Room / Create Room / Nickname) */
+input[type="text"]:not(.tdr-hidden-race-input),
+input[type="search"],
+input[type="number"],
+textarea:not(.tdr-hidden-race-input) {
+  font-family: var(--font-body) !important;
+  background: rgba(8, 12, 22, 0.96) !important;
+  border: 1.5px solid rgba(0, 245, 212, 0.25) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+  min-height: 46px !important;
+  padding: 10px 16px !important;
+  font-size: 1.02rem !important;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+input[type="text"]:not(.tdr-hidden-race-input):focus,
+input[type="search"]:focus,
+input[type="number"]:focus,
+textarea:not(.tdr-hidden-race-input):focus {
+  border-color: var(--neon-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.16) !important;
+  outline: none !important;
+}
+
+/* Tables (Leaderboard & Statistics) */
+table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 6px !important;
+}
+
+thead th {
+  font-family: var(--font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--neon-cyan) !important;
+  background: rgba(0, 245, 212, 0.06) !important;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid rgba(0, 245, 212, 0.2) !important;
+}
+
+tbody tr {
+  background: rgba(15, 21, 35, 0.85) !important;
+  transition: transform 0.15s ease, background 0.15s ease !important;
+}
+
+tbody tr:hover {
+  background: rgba(24, 34, 56, 0.95) !important;
+  transform: scale(1.005);
+}
+
+tbody td {
+  padding: 12px 14px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+tbody td:first-child {
+  border-left: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+}
+
+tbody td:last-child {
+  border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
+/* ==========================================================================
+   6. DRAG STRIP CANVAS & STARTING CHRISTMAS TREE LIGHTS
+   ========================================================================== */
 #countdown,
 .countdown,
 .countdown-overlay,
@@ -59,7 +337,6 @@ header, nav, .navbar, .topbar {
   pointer-events: none !important;
 }
 
-/* Drag Racing Red -> Green Starting Light Gantry */
 .tdr-tree-gantry {
   display: flex;
   flex-wrap: wrap;
@@ -67,68 +344,72 @@ header, nav, .navbar, .topbar {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
-  padding: 9px 18px;
-  background: rgba(12, 18, 34, 0.88);
-  border: 1px solid rgba(255, 59, 92, 0.38);
-  border-radius: 12px;
-  transition: border-color 0.25s ease;
+  padding: 10px 20px;
+  background: linear-gradient(90deg, rgba(16, 22, 36, 0.94), rgba(11, 15, 26, 0.96));
+  border: 1px solid rgba(255, 42, 95, 0.42);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .tdr-tree-gantry.is-go {
-  border-color: rgba(16, 185, 129, 0.45);
+  border-color: rgba(0, 245, 212, 0.52);
+  box-shadow: 0 10px 28px rgba(0, 245, 212, 0.12);
 }
 
 .tdr-tree-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
-  font-size: 0.88rem;
-  color: #cbd5e1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: #e2e8f0;
 }
 
 .tdr-lights-bank {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 5px 20px;
-  background: #04070f;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  gap: 18px;
+  padding: 6px 22px;
+  background: #04060b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 
 .tdr-bulb {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: #1a1f2e;
-  border: 2px solid #2d3748;
+  background: #171c2b;
+  border: 2px solid #2b354b;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.62rem;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.2);
-  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  color: rgba(255, 255, 255, 0.22);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .tdr-bulb.red.active {
-  background: radial-gradient(circle at 35% 35%, #ff8fa3, #ff1e42 62%, #99001a 100%);
-  border-color: #ff6b81;
+  background: radial-gradient(circle at 35% 35%, #ff9eb5, #ff2a5f 60%, #8f0024 100%);
+  border-color: #ff7597;
   color: #ffffff;
-  transform: scale(1.14);
-  box-shadow: 0 0 18px #ff1e42, 0 0 34px rgba(255, 30, 66, 0.65);
+  transform: scale(1.15);
+  box-shadow: 0 0 20px #ff2a5f, 0 0 38px rgba(255, 42, 95, 0.7);
 }
 
 .tdr-bulb.green.active {
-  background: radial-gradient(circle at 35% 35%, #a7f3d0, #10b981 60%, #047857 100%);
+  background: radial-gradient(circle at 35% 35%, #b5ffef, #00f5d4 58%, #047857 100%);
   border-color: #6ee7b7;
   color: #022c22;
-  transform: scale(1.14);
-  box-shadow: 0 0 18px #10b981, 0 0 34px rgba(16, 185, 129, 0.65);
+  transform: scale(1.15);
+  box-shadow: 0 0 20px #00f5d4, 0 0 38px rgba(0, 245, 212, 0.7);
 }
 
-/* Floating Red Light overlay inside Canvas Track Viewport */
 .tdr-canvas-wrap {
   position: relative;
   width: 100%;
@@ -143,18 +424,19 @@ header, nav, .navbar, .topbar {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 14px 28px;
-  background: rgba(5, 9, 20, 0.9);
-  border: 1.5px solid rgba(255, 30, 66, 0.65);
-  border-radius: 16px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  padding: 16px 32px;
+  background: rgba(6, 9, 18, 0.92);
+  border: 1.5px solid rgba(255, 42, 95, 0.7);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
   pointer-events: none;
   z-index: 12;
   transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
 }
 
 .tdr-track-signal-overlay.is-go {
-  border-color: rgba(16, 185, 129, 0.75);
+  border-color: rgba(0, 245, 212, 0.8);
 }
 
 .tdr-track-signal-overlay.is-hidden {
@@ -165,17 +447,18 @@ header, nav, .navbar, .topbar {
 .tdr-track-signal-lights {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .tdr-track-signal-label {
-  font-size: 0.86rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
   font-weight: 700;
   color: #ff8fa3;
 }
 
 .tdr-track-signal-overlay.is-go .tdr-track-signal-label {
-  color: #6ee7b7;
+  color: var(--neon-cyan);
 }
 
 .tdr-tree-status {
@@ -185,40 +468,43 @@ header, nav, .navbar, .topbar {
 }
 
 .tdr-tree-badge {
-  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
   font-weight: 700;
-  padding: 4px 13px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(255, 30, 66, 0.14);
-  border: 1px solid rgba(255, 30, 66, 0.38);
-  color: #ff6b81;
-  min-width: 140px;
+  background: rgba(255, 42, 95, 0.14);
+  border: 1px solid rgba(255, 42, 95, 0.42);
+  color: #ff7597;
+  min-width: 150px;
   text-align: center;
 }
 
 .tdr-tree-badge.go {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(16, 185, 129, 0.38);
-  color: #34d399;
+  background: rgba(0, 245, 212, 0.14);
+  border-color: rgba(0, 245, 212, 0.45);
+  color: var(--neon-cyan);
 }
 
-/* Main Drag Strip Canvas Viewport */
+/* Main Drag Strip & Preview Canvas Viewport */
 canvas {
-  border-radius: 14px !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6) !important;
-  background: linear-gradient(180deg, #060b19 0%, #0b1429 62%, #111827 100%) !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(0, 245, 212, 0.18) !important;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.72),
+    inset 0 0 30px rgba(0, 245, 212, 0.05) !important;
+  background: linear-gradient(180deg, #050812 0%, #0a1224 62%, #0f172a 100%) !important;
 }
 
 /* ==========================================================================
-   CLEAN, SIMPLE, FLAT TELEMETRY HUD
+   7. COCKPIT DIGITAL TELEMETRY HUD (CLEAN 5-TILE CLUSTER)
    ========================================================================== */
 .tdr-clean-telemetry-row {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  gap: 10px !important;
-  margin-top: 12px !important;
-  margin-bottom: 6px !important;
+  gap: 12px !important;
+  margin-top: 14px !important;
+  margin-bottom: 8px !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -237,17 +523,18 @@ canvas {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-  padding: 11px 12px !important;
-  background: rgba(13, 20, 38, 0.68) !important;
-  border: 1px solid rgba(148, 163, 184, 0.12) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-  transition: border-color 0.2s ease, background 0.2s ease !important;
+  padding: 12px 14px !important;
+  background: linear-gradient(180deg, rgba(16, 22, 36, 0.88), rgba(10, 14, 24, 0.94)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-bottom: 2px solid rgba(0, 245, 212, 0.25) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4) !important;
+  transition: transform 0.18s ease, border-color 0.2s ease !important;
 }
 
 .tdr-clean-stat-tile:hover {
-  background: rgba(18, 28, 52, 0.82) !important;
-  border-color: rgba(148, 163, 184, 0.24) !important;
+  transform: translateY(-2px) !important;
+  border-color: rgba(0, 245, 212, 0.35) !important;
 }
 
 .tdr-clean-stat-tile * {
@@ -259,28 +546,30 @@ canvas {
 }
 
 .tdr-clean-stat-tile > *:first-child {
+  font-family: var(--font-display) !important;
   font-size: 0.72rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.06em !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
   text-transform: uppercase !important;
   color: #64748b !important;
 }
 
 .tdr-clean-stat-tile > *:last-child {
-  font-size: 1.55rem !important;
+  font-family: var(--font-mono) !important;
+  font-size: 1.6rem !important;
   font-weight: 700 !important;
-  line-height: 1.2 !important;
+  line-height: 1.15 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
-.tdr-clean-stat-tile:nth-child(1) > *:last-child { color: #34d399 !important; }
+.tdr-clean-stat-tile:nth-child(1) > *:last-child { color: var(--neon-cyan) !important; }
 .tdr-clean-stat-tile:nth-child(2) > *:last-child { color: #38bdf8 !important; }
-.tdr-clean-stat-tile:nth-child(3) > *:last-child { color: #fbbf24 !important; }
+.tdr-clean-stat-tile:nth-child(3) > *:last-child { color: var(--neon-amber) !important; }
 .tdr-clean-stat-tile:nth-child(4) > *:last-child { color: #f8fafc !important; }
-.tdr-clean-stat-tile:nth-child(5) > *:last-child { color: #22d3ee !important; }
+.tdr-clean-stat-tile:nth-child(5) > *:last-child { color: #a78bfa !important; }
 
 /* ==========================================================================
-   MONKEYTYPE-STYLE MULTI-LINE WRAPPED STAGE & ZERO-REFLOW TYPO MARKER
+   8. MONKEYTYPE-STYLE MULTI-LINE TYPING STAGE & ZERO-REFLOW TYPO MARKER
    ========================================================================== */
 .tdr-monkeytype-stage {
   display: block !important;
@@ -288,7 +577,7 @@ canvas {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 12px 8px 20px 8px !important;
+  padding: 14px 8px 24px 8px !important;
   margin-top: 4px !important;
   cursor: text;
 }
@@ -309,7 +598,6 @@ canvas {
   padding: 0 !important;
 }
 
-/* Monkeytype Top Minimal Control Pill */
 .tdr-mt-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -318,21 +606,23 @@ canvas {
   gap: 6px;
   max-width: 960px;
   margin: 0 auto 22px auto;
-  padding: 6px 14px;
-  background: rgba(13, 20, 38, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 12px;
+  padding: 7px 16px;
+  background: rgba(13, 18, 30, 0.88);
+  border: 1px solid rgba(0, 245, 212, 0.2);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
   cursor: default;
 }
 
 .tdr-mt-sep {
   width: 1px;
   height: 16px;
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.22);
   margin: 0 4px;
 }
 
-/* Prompt Text Typography: Clean Multi-Line Wrapping Inside 960px Container */
+/* Prompt Text Typography */
 #prompt-text,
 .prompt-text,
 .typing-text,
@@ -341,8 +631,9 @@ canvas {
   width: 100% !important;
   max-width: 960px !important;
   margin: 0 auto !important;
-  font-size: 1.56rem !important;
-  line-height: 2.25 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 1.54rem !important;
+  line-height: 2.3 !important;
   letter-spacing: 0.01em !important;
   white-space: pre-wrap !important;
   word-break: normal !important;
@@ -363,7 +654,6 @@ canvas {
   position: relative;
 }
 
-/* Pure-CSS Yellow Vertical Caret on the active character (Zero layout shift) */
 .tdr-active-char::before {
   content: "";
   position: absolute;
@@ -371,19 +661,17 @@ canvas {
   top: 12%;
   width: 2.5px;
   height: 76%;
-  background-color: #eab308;
-  box-shadow: 0 0 10px rgba(234, 179, 8, 0.85);
+  background-color: var(--neon-amber);
+  box-shadow: 0 0 12px rgba(255, 190, 11, 0.9);
   border-radius: 2px;
   animation: tdrMtCaretBlink 1s ease-in-out infinite;
   pointer-events: none;
 }
 
-/* ZERO-REFLOW TYPO HIGHLIGHT:
-   Target character turns glowing red in-place + floating wrong-key tag above it */
 .tdr-active-char-error {
   color: #ff4d6d !important;
-  background: rgba(255, 30, 66, 0.26) !important;
-  border-bottom: 2.5px solid #ff1e42 !important;
+  background: rgba(255, 42, 95, 0.26) !important;
+  border-bottom: 2.5px solid var(--neon-crimson) !important;
   border-radius: 3px;
 }
 
@@ -396,7 +684,7 @@ canvas {
   line-height: 1.2;
   font-weight: 700;
   color: #ffffff;
-  background: #e11d48;
+  background: var(--neon-crimson);
   border: 1px solid #fda4af;
   border-radius: 4px;
   padding: 1px 5px;
@@ -424,7 +712,6 @@ canvas {
   animation: tdrShake 0.22s ease;
 }
 
-/* Monkeytype Bottom Restart Icon & Status Hint */
 .tdr-mt-footer {
   display: flex;
   flex-direction: column;
@@ -439,42 +726,44 @@ canvas {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  color: #64748b !important;
-  font-size: 1.2rem !important;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(16, 22, 36, 0.8) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  color: #94a3b8 !important;
+  font-size: 1.25rem !important;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: all 0.18s ease;
 }
 
 .tdr-mt-restart-icon:hover {
-  color: #f8fafc !important;
-  background: rgba(148, 163, 184, 0.12) !important;
+  color: var(--neon-cyan) !important;
+  border-color: rgba(0, 245, 212, 0.4) !important;
+  background: rgba(0, 245, 212, 0.1) !important;
+  transform: rotate(-45deg);
 }
 
 .tdr-direct-status-pill {
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 14px;
   border-radius: 999px;
   color: #64748b;
 }
 
 .tdr-direct-status-pill.is-staging {
   color: #ff8fa3;
-  background: rgba(255, 30, 66, 0.14);
+  background: rgba(255, 42, 95, 0.14);
 }
 
 .tdr-direct-status-pill.is-error {
-  color: #ff8fa3;
-  background: rgba(127, 29, 29, 0.85);
-  border: 1px solid rgba(255, 59, 92, 0.65);
+  color: #ffffff;
+  background: rgba(225, 29, 72, 0.9);
+  border: 1px solid rgba(253, 164, 175, 0.65);
 }
 
-/* Hide ONLY the <input> element offscreen */
 .tdr-hidden-race-input {
   position: fixed !important;
   top: -9999px !important;
@@ -485,7 +774,6 @@ canvas {
   pointer-events: none !important;
 }
 
-/* Collapse ONLY tiny input-only wrapper boxes that contain no prompt text */
 .tdr-collapsed-input-only-box {
   height: 0 !important;
   min-height: 0 !important;
@@ -496,20 +784,6 @@ canvas {
   overflow: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
-}
-
-/* Non-race input fields (e.g., Join Room / Create Room) */
-input[type="text"]:not(.tdr-hidden-race-input),
-input[type="search"],
-input[type="number"],
-textarea:not(.tdr-hidden-race-input) {
-  background: rgba(4, 8, 18, 0.95) !important;
-  border: 1.5px solid rgba(148, 163, 184, 0.26) !important;
-  border-radius: 10px !important;
-  color: #ffffff !important;
-  min-height: 46px !important;
-  padding: 10px 16px !important;
-  font-size: 1.05rem !important;
 }
 
 /* Co-op Lobby Language Card */
@@ -523,9 +797,9 @@ textarea:not(.tdr-hidden-race-input) {
   margin-bottom: 12px;
   padding: 14px 18px;
   background: linear-gradient(160deg, rgba(16, 26, 48, 0.96), rgba(9, 14, 28, 0.98));
-  border: 1px solid rgba(0, 240, 255, 0.32);
-  border-radius: 12px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 245, 212, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 .tdr-coop-lang-title {
@@ -535,7 +809,8 @@ textarea:not(.tdr-hidden-race-input) {
 }
 
 .tdr-coop-lang-title strong {
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
   color: #f8fafc;
 }
 
@@ -556,40 +831,42 @@ textarea:not(.tdr-hidden-race-input) {
   align-items: center;
   gap: 6px;
   padding: 5px 11px !important;
+  font-family: var(--font-display) !important;
   font-size: 0.82rem !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   color: #94a3b8 !important;
   background: transparent !important;
   border: 1px solid transparent !important;
-  border-radius: 8px !important;
+  border-radius: 9px !important;
   cursor: pointer;
   user-select: none;
+  transition: all 0.16s ease;
 }
 
 .tdr-pill-btn:hover {
   color: #f8fafc !important;
-  background: rgba(148, 163, 184, 0.1) !important;
+  background: rgba(148, 163, 184, 0.12) !important;
 }
 
 .tdr-pill-btn.active {
-  color: #eab308 !important;
-  background: rgba(234, 179, 8, 0.12) !important;
-  border-color: rgba(234, 179, 8, 0.32) !important;
+  color: var(--neon-amber) !important;
+  background: rgba(255, 190, 11, 0.14) !important;
+  border-color: rgba(255, 190, 11, 0.36) !important;
 }
 
 .tdr-pill-btn.turbo-on {
-  color: #38bdf8 !important;
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: rgba(56, 189, 248, 0.32) !important;
+  color: var(--neon-cyan) !important;
+  background: rgba(0, 245, 212, 0.14) !important;
+  border-color: rgba(0, 245, 212, 0.36) !important;
 }
 
 .tdr-pill-btn.bov-mode {
   color: #34d399 !important;
-  background: rgba(16, 185, 129, 0.12) !important;
-  border-color: rgba(16, 185, 129, 0.32) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.36) !important;
 }
 
-/* Custom Dropdown Menu (Flicker-free) */
+/* Custom Dropdown Menu */
 .tdr-dropdown {
   position: relative;
   display: inline-block;
@@ -601,32 +878,33 @@ textarea:not(.tdr-hidden-race-input) {
   justify-content: space-between;
   gap: 6px;
   padding: 5px 11px;
+  font-family: var(--font-display);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #cbd5e1;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
   user-select: none;
 }
 
 .tdr-dropdown-trigger:hover,
 .tdr-dropdown.open .tdr-dropdown-trigger {
-  color: #eab308;
-  background: rgba(148, 163, 184, 0.1);
+  color: var(--neon-amber);
+  background: rgba(148, 163, 184, 0.12);
 }
 
 .tdr-dropdown-menu {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  min-width: 190px;
-  background: #090f1f;
-  border: 1px solid rgba(234, 179, 8, 0.4);
+  min-width: 195px;
+  background: #0a0f1c;
+  border: 1px solid rgba(255, 190, 11, 0.45);
   border-radius: 12px;
   padding: 6px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
   display: none;
   flex-direction: column;
   gap: 4px;
@@ -647,6 +925,7 @@ textarea:not(.tdr-hidden-race-input) {
   border-radius: 8px;
   background: transparent;
   color: #cbd5e1;
+  font-family: var(--font-display);
   font-size: 0.83rem;
   font-weight: 600;
   text-align: left;
@@ -654,11 +933,11 @@ textarea:not(.tdr-hidden-race-input) {
 }
 
 .tdr-dropdown-item:hover {
-  background: rgba(234, 179, 8, 0.14);
+  background: rgba(255, 190, 11, 0.16);
   color: #ffffff;
 }
 
 .tdr-dropdown-item.selected {
-  background: rgba(234, 179, 8, 0.22);
-  color: #eab308;
+  background: rgba(255, 190, 11, 0.24);
+  color: var(--neon-amber);
 }
